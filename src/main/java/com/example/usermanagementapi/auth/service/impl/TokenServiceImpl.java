@@ -8,14 +8,13 @@ import com.example.usermanagementapi.auth.repository.TokenRepository;
 import com.example.usermanagementapi.auth.service.TokenService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.*;
 import java.util.function.Function;
 
@@ -49,11 +48,11 @@ public class TokenServiceImpl implements TokenService {
     ) {
         return Jwts
                 .builder()
-                .setClaims(extraClaims)
-                .setSubject(userDetails.getUsername())
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + authProperties.getDurationOfToken()))
-                .signWith(getSignInKey(), SignatureAlgorithm.HS512)
+                .claims(extraClaims)
+                .subject(userDetails.getUsername())
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + authProperties.getDurationOfToken()))
+                .signWith(getSignInKey(), Jwts.SIG.HS512)
                 .compact();
     }
 
@@ -105,14 +104,14 @@ public class TokenServiceImpl implements TokenService {
 
     private Claims extractAllClaims(String token) {
         return Jwts
-                .parserBuilder()
-                .setSigningKey(getSignInKey())
+                .parser()
+                .verifyWith(getSignInKey())
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
-    private Key getSignInKey() {
+    private SecretKey getSignInKey() {
         byte[] keyBytes = Decoders.BASE64.decode(authProperties.getSecretKey());
         return Keys.hmacShaKeyFor(keyBytes);
     }
