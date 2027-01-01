@@ -71,7 +71,7 @@
         <dependency>
             <groupId>org.spockframework</groupId>
             <artifactId>spock-core</artifactId>
-            <version>RELEASE</version>
+            <version>0.3</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
